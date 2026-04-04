@@ -1,1 +1,106 @@
 # SwarmBench
+
+**Adversarial multi-agent benchmarking system for prompts and models.**
+
+SwarmBench pits multiple AI agents against each other in structured adversarial debates to benchmark prompt and model performance across multiple dimensions. Each agent represents a unique (model, prompt) pair with immutable beliefs and emotion biases, generating claims, attacking others' claims, refining under pressure, and being scored by a deterministic evaluator.
+
+**Core insight:** You are not orchestrating reasoning. You are orchestrating competing preference gradients. Truth emerges as the least breakable structure.
+
+## Core Properties
+
+- **Adversarial reasoning** -- agents argue, attack, and defend claims under pressure
+- **Multi-agent swarm dynamics** -- any number of (model, prompt) pairs compete simultaneously
+- **Evaluation rigor** -- deterministic metrics, conflict heuristics, and drift detection
+- **Anti-deception** -- belief immutability, forced conflict, arbiter blindness
+- **Self-tuning** -- 9-step self-improving loop with A/B shadow testing
+
+## Documentation
+
+### Architecture
+
+| Document | Description |
+|----------|-------------|
+| [System Architecture](architecture/system-overview.md) | Full architecture: swarm core, embeddings, evaluator, self-improving loop |
+| [Metrics & Heuristics](architecture/heuristics-and-metrics.md) | All scoring formulas, drift detection rules, threshold logic, stability controls |
+| [Self-Improving Loop](architecture/self-improving-loop.md) | 9-step update cycle, A/B shadow runs, audit trail, emotion injection |
+| [Retry Controller](architecture/retry-controller.md) | 4-level enforcement engine, target thresholds, data logging |
+| [Anti-Deception Layer](architecture/anti-deception.md) | Belief immutability, forced conflict, arbiter blindness, sincerity checks |
+
+### Design
+
+| Document | Description |
+|----------|-------------|
+| [Agent Definitions](design/agents.md) | 7 agents (3 tiers), beliefs, emotions, global constraints, token controls |
+| [Skill Definitions](design/skills.md) | 5 constrained skills with strict I/O schemas and fail conditions |
+| [Command Definitions](design/commands.md) | Phase orchestration, anonymization, execution flow |
+| [Benchmarking System](design/benchmarking-system.md) | Multi-model + multi-prompt benchmarking design |
+| [Real-Time Chat Window](design/real-time-chat.md) | Live debate viewer with threading, filtering, metrics overlay |
+| [Dashboard Wireframe](design/dashboard-wireframe.md) | Full dashboard layout: tiles, heatmaps, conflict graph, controls |
+
+### Plans
+
+| Document | Description |
+|----------|-------------|
+| [Implementation Plan](plan/implementation-plan.md) | 7-phase build plan with milestones and deliverables |
+| [Task DAG](plan/task-dag.md) | 80 tasks across 7 phases with full dependency graph |
+
+### Reference
+
+| Document | Description |
+|----------|-------------|
+| [Naming](naming.md) | Naming options and recommendations |
+
+## System Layers
+
+```
+Agents (belief + emotion bias)
+    |
+    v
+Skills (hard behavioral constraints)
+    |
+    v
+Commands (phase orchestration)
+    |
+    v
+Evaluation Layer (scoring + conflict metrics)
+    |
+    v
+Retry Controller (4-level enforcement)
+    |
+    v
+Self-Improving Loop (9-step threshold tuning)
+```
+
+## System Flow
+
+```
+User Input / Scenario
+        |
+        v
+Swarm Initialization (agents = model + prompt pairs)
+        |
+        v
+Iterative Argument Loop (N iterations)
+  1. Generate --> claims (via generate_claims skill)
+  2. Attack --> critique others (via attack_claims skill, anonymized)
+  3. Refine --> revise under pressure (via refine_claim skill)
+  4. Arbitrate --> prune / approve (via arbitrate skill, blind)
+        |
+        v
+Evaluation + Retry (4-level escalation per phase)
+        |
+        v
+Embeddings & Similarity Pipeline
+  - Agreement leakage detection
+  - Shallow attack detection
+  - Semantic drift detection
+        |
+        v
+Evaluator Agent --> per-agent scores & flags
+        |
+        v
+Self-Improving Loop --> adjust thresholds (9-step cycle)
+        |
+        v
+Dashboards & Reporting --> ranked scorecards
+```

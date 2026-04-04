@@ -1,0 +1,33 @@
+{
+  "name": "adversarial-swarm",
+  "version": "0.1.0",
+  "description": "Adversarial multi-agent benchmarking system for prompts and models",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "swarm": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "run:example": "tsx src/example.ts",
+    "swarm": "tsx src/cli.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdamManuel-dev/SwarmBench.git"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^25.5.2",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.2"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.82.0",
+    "zod": "^4.3.6"
+  }
+}
