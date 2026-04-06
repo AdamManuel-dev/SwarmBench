@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SwarmOrchestrator } from './orchestrator/swarm.js';
-import { AnthropicLLMClient } from './llm/client.js';
+import { AnthropicLLMClient, type TokenUsage } from './llm/client.js';
 
 // ---------------------------------------------------------------------------
 // Help Text
@@ -141,6 +141,55 @@ function printSummary(config: {
 }
 
 // ---------------------------------------------------------------------------
+// Cost Analysis
+// ---------------------------------------------------------------------------
+
+// Pricing per million tokens for claude-sonnet-4-5-20250929
+const PRICING = {
+  inputPerMtok: 3.00,
+  outputPerMtok: 15.00,
+  cacheReadPerMtok: 0.30,
+  cacheWritePerMtok: 3.75,
+};
+
+function printCostAnalysis(usage: TokenUsage, model: string) {
+  const toM = (n: number) => n / 1_000_000;
+  const inputCost  = toM(usage.inputTokens)      * PRICING.inputPerMtok;
+  const outputCost = toM(usage.outputTokens)     * PRICING.outputPerMtok;
+  const cacheRCost = toM(usage.cacheReadTokens)  * PRICING.cacheReadPerMtok;
+  const cacheWCost = toM(usage.cacheWriteTokens) * PRICING.cacheWritePerMtok;
+  const totalCost  = inputCost + outputCost + cacheRCost + cacheWCost;
+  const totalTokens = usage.inputTokens + usage.outputTokens;
+
+  const fmt = (n: number) => `$${n.toFixed(6)}`;
+  const fmtK = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
+
+  console.log('\u2501'.repeat(3) + ' Cost Analysis ' + '\u2501'.repeat(3));
+  console.log();
+  console.log(`  Model:               ${model}`);
+  console.log(`  API calls made:      ${usage.totalCalls}`);
+  console.log(`  Total tokens:        ${fmtK(totalTokens)}`);
+  console.log();
+  console.log(`  Input tokens:        ${fmtK(usage.inputTokens).padStart(8)}   ${fmt(inputCost)}`);
+  console.log(`  Output tokens:       ${fmtK(usage.outputTokens).padStart(8)}   ${fmt(outputCost)}`);
+  if (usage.cacheReadTokens > 0) {
+    console.log(`  Cache read tokens:   ${fmtK(usage.cacheReadTokens).padStart(8)}   ${fmt(cacheRCost)}`);
+  }
+  if (usage.cacheWriteTokens > 0) {
+    console.log(`  Cache write tokens:  ${fmtK(usage.cacheWriteTokens).padStart(8)}   ${fmt(cacheWCost)}`);
+  }
+  console.log();
+  console.log(`  ─────────────────────────────────────────`);
+  console.log(`  Total cost:                        ${fmt(totalCost)}`);
+  if (usage.totalCalls > 0) {
+    console.log(`  Cost per API call:                 ${fmt(totalCost / usage.totalCalls)}`);
+  }
+  console.log();
+  console.log(`  Pricing basis: ${PRICING.inputPerMtok}/MTok in · ${PRICING.outputPerMtok}/MTok out`);
+  console.log();
+}
+
+// ---------------------------------------------------------------------------
 // Verbose Logger
 // ---------------------------------------------------------------------------
 
@@ -237,6 +286,7 @@ async function main() {
     // Save run transcript
     let savedTo: string | undefined;
     if (!noSave) {
+      const usageForTranscript = client.getUsage();
       const transcript = {
         meta: {
           scenarioId,
@@ -258,6 +308,7 @@ async function main() {
           claimsPerIteration: allClaims.length / iterations,
           attacksPerIteration: allAttacks.length / iterations,
         },
+        usage: usageForTranscript,
         result,
       };
 
@@ -272,8 +323,11 @@ async function main() {
       }
     }
 
+    const usage = client.getUsage();
+    const resolvedModel = model ?? 'claude-sonnet-4-5-20250929';
+
     if (outputFormat === 'json') {
-      console.log(JSON.stringify(result, null, 2));
+      console.log(JSON.stringify({ ...result, usage }, null, 2));
     } else {
       printSummary({
         prompt,
@@ -287,6 +341,7 @@ async function main() {
         durationSeconds,
         savedTo,
       });
+      printCostAnalysis(usage, resolvedModel);
     }
   } catch (error) {
     console.error(`\nError during debate: ${error instanceof Error ? error.message : String(error)}`);

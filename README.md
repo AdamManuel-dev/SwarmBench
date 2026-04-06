@@ -10,9 +10,11 @@ SwarmBench pits multiple AI agents against each other in structured adversarial 
 
 - **Adversarial reasoning** -- agents argue, attack, and defend claims under pressure
 - **Multi-agent swarm dynamics** -- any number of (model, prompt) pairs compete simultaneously
+- **Domain-specialist agents** -- 9 additional agents (AI/ML, DevOps, UI, TypeScript, Python, legal, strategy, architecture, testing) that argue from their domain lens
 - **Evaluation rigor** -- deterministic metrics, conflict heuristics, and drift detection
 - **Anti-deception** -- belief immutability, forced conflict, arbiter blindness
 - **Self-tuning** -- 9-step self-improving loop with A/B shadow testing
+- **Cost transparency** -- per-run token usage and USD cost breakdown (input, output, cache read/write)
 
 ## Documentation
 
@@ -30,7 +32,7 @@ SwarmBench pits multiple AI agents against each other in structured adversarial 
 
 | Document | Description |
 |----------|-------------|
-| [Agent Definitions](design/agents.md) | 7 agents (3 tiers), beliefs, emotions, global constraints, token controls |
+| [Agent Definitions](design/agents.md) | 7 core agents + 9 domain-specialist agents, beliefs, emotions, global constraints, token controls |
 | [Skill Definitions](design/skills.md) | 5 constrained skills with strict I/O schemas and fail conditions |
 | [Command Definitions](design/commands.md) | Phase orchestration, anonymization, execution flow |
 | [Benchmarking System](design/benchmarking-system.md) | Multi-model + multi-prompt benchmarking design |
@@ -49,6 +51,32 @@ SwarmBench pits multiple AI agents against each other in structured adversarial 
 | Document | Description |
 |----------|-------------|
 | [Naming](naming.md) | Naming options and recommendations |
+
+## Implementation Status
+
+### Phase 0 — Foundation ✅
+- Global constraint prompt, 7 core agent system prompts, 5 skill definitions
+- Emotion modifier injection, output validator (hedging / capitulation / verbosity detection)
+- Anonymization pipeline (identity stripping + claim shuffling)
+
+### Phase 1 — Core Execution ✅
+- Zod data models, agent config loader, LLM client interface + Anthropic implementation
+- SwarmOrchestrator: 4-phase loop (Generate → Attack → Refine → Arbitrate)
+- CLI with scenario runner, verbose logger, JSON transcript output
+- **Token usage tracking** and **per-run cost analysis** (input · output · cache read/write)
+- 9 domain-specialist agents: `ai-engineer`, `deployment-engineer`, `ui-engineer`,
+  `typescript-coder`, `python-engineer`, `legal-compliance`, `strategic-planner`,
+  `architecture-reviewer`, `testing-advocate`
+- Tightened attack semantics: no pure capitulation, every attack must name the failure mechanism
+
+### Phase 2 — Embeddings & Similarity 🔜
+Agreement leakage detection, shallow attack detection, semantic drift
+
+### Phase 3 — Evaluator & Retry Controller 🔜
+Per-agent scoring, conflict metrics, 4-level retry escalation
+
+### Phase 4–6 — Self-Improving Loop, Benchmarking, Dashboard 📋
+Planned
 
 ## System Layers
 

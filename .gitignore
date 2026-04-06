@@ -2,3 +2,7 @@ node_modules/
 dist/
 runs/
 *.tsbuildinfo
+.env
+skills/
+agents/
+docs/analysis-generated/*

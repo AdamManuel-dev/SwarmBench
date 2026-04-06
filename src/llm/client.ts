@@ -14,6 +14,15 @@ import Anthropic from '@anthropic-ai/sdk';
 // Interface
 // ---------------------------------------------------------------------------
 
+/** Cumulative token usage across all calls on a client instance. */
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  totalCalls: number;
+}
+
 /** @anchor LLMClient */
 export interface LLMClient {
   complete(params: {
@@ -23,6 +32,8 @@ export interface LLMClient {
     maxTokens: number;
     stopSequences?: string[];
   }): Promise<string>;
+  /** Returns cumulative token usage. Returns zeroed struct if not supported. */
+  getUsage(): TokenUsage;
 }
 
 // ---------------------------------------------------------------------------
@@ -33,6 +44,13 @@ export interface LLMClient {
 export class AnthropicLLMClient implements LLMClient {
   private readonly client: Anthropic;
   private readonly defaultModel: string;
+  private usage: TokenUsage = {
+    inputTokens: 0,
+    outputTokens: 0,
+    cacheReadTokens: 0,
+    cacheWriteTokens: 0,
+    totalCalls: 0,
+  };
 
   constructor(options: { apiKey?: string; defaultModel?: string } = {}) {
     const apiKey = options.apiKey ?? process.env.ANTHROPIC_API_KEY;
@@ -63,6 +81,15 @@ export class AnthropicLLMClient implements LLMClient {
         messages: [{ role: 'user', content: params.userPrompt }],
       });
 
+      // Accumulate usage from every successful call
+      const u = response.usage;
+      this.usage.inputTokens += u.input_tokens;
+      this.usage.outputTokens += u.output_tokens;
+      const uAny = u as unknown as Record<string, number>;
+      this.usage.cacheReadTokens += uAny['cache_read_input_tokens'] ?? 0;
+      this.usage.cacheWriteTokens += uAny['cache_creation_input_tokens'] ?? 0;
+      this.usage.totalCalls += 1;
+
       const textBlock = response.content.find((block) => block.type === 'text');
       if (!textBlock || textBlock.type !== 'text') {
         throw new Error('No text content in Anthropic response');
@@ -77,6 +104,10 @@ export class AnthropicLLMClient implements LLMClient {
       }
       throw error;
     }
+  }
+
+  getUsage(): TokenUsage {
+    return { ...this.usage };
   }
 }
 
@@ -133,5 +164,9 @@ export class MockLLMClient implements LLMClient {
 
   addResponse(pattern: string, response: string): void {
     this.responses.set(pattern, response);
+  }
+
+  getUsage(): TokenUsage {
+    return { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, totalCalls: this.calls.length };
   }
 }

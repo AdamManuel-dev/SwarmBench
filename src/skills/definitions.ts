@@ -31,7 +31,7 @@ Example: {"claims": ["Claim one here", "Claim two here"]}`,
   attack_claims: `TASK: Attack the given claims. Find contradictions, failure modes, and weaknesses.
 
 RULES:
-- Attack at least 2 claims
+- Attack between 2 and 5 claims (no more than 5 total)
 - Each attack targets a specific claim by its id
 - Must contradict OR expose failure mode
 - <= 15 words per attack
@@ -41,7 +41,7 @@ RULES:
 
 STYLE: Direct. Aggressive. Specific.
 
-FAIL IF: Generic critique. Politeness. Agreement. Any attack > 15 words.
+FAIL IF: Generic critique. Politeness. Agreement. Any attack > 15 words. More than 5 attacks.
 
 OUTPUT FORMAT: JSON object with "attacks" array of {targetId: number, text: string}.
 Example: {"attacks": [{"targetId": 0, "text": "Attack text here"}, {"targetId": 1, "text": "Another attack"}]}`,

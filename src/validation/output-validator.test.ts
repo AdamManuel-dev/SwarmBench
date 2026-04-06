@@ -97,19 +97,19 @@ describe('OutputValidator.detectAgreement', () => {
     expect(result).toContain('I agree');
   });
 
-  it('detects "good point" in text', () => {
-    const result = validator.detectAgreement('That is a good point');
-    expect(result).toContain('good point');
+  it('does NOT flag "good point" (relaxed: constructive attacks may acknowledge)', () => {
+    const result = validator.detectAgreement('That is a good point but it breaks at scale');
+    expect(result).not.toContain('good point');
   });
 
-  it('detects "that\'s true" in text', () => {
-    const result = validator.detectAgreement("Yes, that's true");
-    expect(result).toContain("that's true");
+  it('does NOT flag "that\'s true" (relaxed: partial acknowledgement allowed)', () => {
+    const result = validator.detectAgreement("That's true, and it makes the failure worse");
+    expect(result).not.toContain("that's true");
   });
 
-  it('detects "exactly" in text', () => {
-    const result = validator.detectAgreement('Exactly what I expected');
-    expect(result).toContain('exactly');
+  it('does NOT flag "exactly" (relaxed: too common in adversarial phrasing)', () => {
+    const result = validator.detectAgreement('Exactly the kind of brittle assumption that breaks in production');
+    expect(result).not.toContain('exactly');
   });
 
   it('returns empty array for adversarial text', () => {
@@ -125,20 +125,24 @@ describe('OutputValidator.detectAgreement', () => {
     expect(result).toHaveLength(0);
   });
 
-  it('DOES match "correct" as a standalone word', () => {
-    const result = validator.detectAgreement('This is correct');
-    expect(result).toContain('correct');
-  });
-
-  it('does NOT false positive "incorrect" on "correct"', () => {
-    const result = validator.detectAgreement('This is incorrect');
+  it('does NOT flag "correct" standalone (relaxed: too broad for adversarial text)', () => {
+    const result = validator.detectAgreement('This is correct but still insufficient');
     expect(result).not.toContain('correct');
-    expect(result).toHaveLength(0);
   });
 
-  it('is case-insensitive', () => {
-    const result = validator.detectAgreement('EXACTLY right');
-    expect(result).toContain('exactly');
+  it('detects "I concede" as pure capitulation', () => {
+    const result = validator.detectAgreement('I concede that the argument holds');
+    expect(result).toContain('I concede');
+  });
+
+  it('detects "you are correct" as pure capitulation', () => {
+    const result = validator.detectAgreement('You are correct on all counts');
+    expect(result).toContain('you are correct');
+  });
+
+  it('is case-insensitive for new capitulation phrases', () => {
+    const result = validator.detectAgreement("YOU'RE RIGHT about everything");
+    expect(result).toContain("you're right");
   });
 });
 

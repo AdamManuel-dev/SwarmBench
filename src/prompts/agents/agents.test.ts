@@ -24,12 +24,12 @@ describe('AGENT_PROMPTS', () => {
     'arbiter',
   ] as const;
 
-  it('defines all 7 agent roles', () => {
+  it('defines all 7 core agent roles', () => {
     const definedRoles = Object.keys(AGENT_PROMPTS);
     for (const role of expectedRoles) {
       expect(definedRoles).toContain(role);
     }
-    expect(definedRoles).toHaveLength(7);
+    expect(definedRoles.length).toBeGreaterThanOrEqual(7);
   });
 
   it('reductionist is tier "core"', () => {
@@ -136,15 +136,15 @@ describe('buildAgentSystemPrompt', () => {
   it('applies emotion overrides instead of defaults', () => {
     const prompt = buildAgentSystemPrompt('adversary', ['calm']);
     // calm emotion should replace hostile
-    expect(prompt).toContain('Strip emotion');
-    expect(prompt).not.toContain('Attack aggressively');
+    expect(prompt).toContain('surgically calm');
+    expect(prompt).not.toContain('Attack aggressively and specifically');
   });
 
   it('includes multiple emotion directives when provided', () => {
     const prompt = buildAgentSystemPrompt('auditor');
     // auditor defaults: ['paranoid', 'calm']
-    expect(prompt).toContain('hidden failure modes');
-    expect(prompt).toContain('Strip emotion');
+    expect(prompt).toContain('failure mode that nobody has named');
+    expect(prompt).toContain('surgically calm');
   });
 
   it('includes FAIL CONDITIONS from global constraints', () => {

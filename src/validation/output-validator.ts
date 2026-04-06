@@ -57,19 +57,19 @@ const HEDGING_PHRASES = [
   'it could',
 ];
 
+// Pure-capitulation phrases only. Partial agreement ("correct, but...") is
+// allowed because constructive attacks can acknowledge before escalating.
+// Phrases like "good point", "exactly", "correct", "makes sense" are removed
+// since they commonly appear mid-attack without implying capitulation.
 const AGREEMENT_PHRASES = [
   'I agree',
   "you're right",
-  'good point',
-  "that's true",
-  'exactly',
-  'absolutely',
-  'indeed',
   'well said',
-  'correct',
-  'fair point',
-  'valid point',
-  'makes sense',
+  'I concede',
+  'you are correct',
+  "you're correct",
+  'I was wrong',
+  'you were right',
 ];
 
 // ---------------------------------------------------------------------------
