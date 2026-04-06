@@ -12,7 +12,7 @@ SwarmBench pits multiple AI agents against each other in structured adversarial 
 
 - **Adversarial reasoning** -- agents argue, attack, and defend claims under pressure
 - **Multi-agent swarm dynamics** -- any number of (model, prompt) pairs compete simultaneously
-- **Domain-specialist agents** -- 9 additional agents (AI/ML, DevOps, UI, TypeScript, Python, legal, strategy, architecture, testing) that argue from their domain lens
+- **Open agent roster** -- any agent or skill definition can join the debate; no fixed roster beyond the 7 core swarm roles
 - **Evaluation rigor** -- deterministic metrics, conflict heuristics, and drift detection
 - **Anti-deception** -- belief immutability, forced conflict, arbiter blindness
 - **Self-tuning** -- 9-step self-improving loop with A/B shadow testing
@@ -34,7 +34,7 @@ SwarmBench pits multiple AI agents against each other in structured adversarial 
 
 | Document | Description |
 |----------|-------------|
-| [Agent Definitions](design/agents.md) | 7 core agents + 9 domain-specialist agents, beliefs, emotions, global constraints, token controls |
+| [Agent Definitions](design/agents.md) | 7 core swarm agents, beliefs, emotions, global constraints, token controls |
 | [Skill Definitions](design/skills.md) | 5 constrained skills with strict I/O schemas and fail conditions |
 | [Command Definitions](design/commands.md) | Phase orchestration, anonymization, execution flow |
 | [Benchmarking System](design/benchmarking-system.md) | Multi-model + multi-prompt benchmarking design |
@@ -92,7 +92,7 @@ Drop a `.md` file into `agents/` (or `~/.claude/agents/` before running `npm run
 - **Constraints** — how it is forced to argue (e.g. "attack every untested claim")
 - **Emotion bias** — optional tone modifier (skeptical, aggressive, measured)
 
-See `agents/ai-engineer.md` for a concrete example.
+After running `npm run sync`, any files in `agents/` serve as examples.
 
 ### Writing a Custom Skill
 
@@ -116,9 +116,7 @@ See `skills/architecture-patterns/` for a multi-file example.
 - SwarmOrchestrator: 4-phase loop (Generate → Attack → Refine → Arbitrate)
 - CLI with scenario runner, verbose logger, JSON transcript output
 - **Token usage tracking** and **per-run cost analysis** (input · output · cache read/write)
-- 9 domain-specialist agents: `ai-engineer`, `deployment-engineer`, `ui-engineer`,
-  `typescript-coder`, `python-engineer`, `legal-compliance`, `strategic-planner`,
-  `architecture-reviewer`, `testing-advocate`
+- Support for user-supplied domain agents loaded from `agents/` via `npm run sync`
 - Tightened attack semantics: no pure capitulation, every attack must name the failure mechanism
 
 ### Phase 2 — Embeddings & Similarity 🔜
