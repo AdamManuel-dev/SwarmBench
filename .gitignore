@@ -3,6 +3,10 @@ dist/
 runs/
 *.tsbuildinfo
 .env
+
+# Local agent and skill libraries — populated by `npm run sync`.
+# Commit agents/ or skills/ entries explicitly if you want to share them.
 skills/
 agents/
+
 docs/analysis-generated/*

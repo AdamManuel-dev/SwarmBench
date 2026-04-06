@@ -6,6 +6,8 @@ SwarmBench pits multiple AI agents against each other in structured adversarial 
 
 **Core insight:** You are not orchestrating reasoning. You are orchestrating competing preference gradients. Truth emerges as the least breakable structure.
 
+**Bring your own agents and skills.** SwarmBench is designed so that anyone can drop any Claude Code agent definition (`.md`) or skill into the debate. If you have a custom agent or skill — for any domain, workflow, or opinion — it can argue alongside (or against) the built-in swarm.
+
 ## Core Properties
 
 - **Adversarial reasoning** -- agents argue, attack, and defend claims under pressure
@@ -51,6 +53,56 @@ SwarmBench pits multiple AI agents against each other in structured adversarial 
 | Document | Description |
 |----------|-------------|
 | [Naming](naming.md) | Naming options and recommendations |
+
+## Bringing Your Own Agents & Skills
+
+SwarmBench treats any Claude Code agent or skill definition as a first-class debate participant. You are not limited to the built-in roster.
+
+### Quick Start
+
+```bash
+# Copy all agents and skills from your ~/.claude directory into the project
+npm run sync
+
+# Or point at any other .claude directory
+CLAUDE_DIR=~/work/.claude npm run sync
+```
+
+This copies:
+- `~/.claude/agents/*.md` → `agents/`
+- `~/.claude/skills/**` → `skills/` (files and directories)
+
+Both directories are **gitignored by default** — your library stays private unless you explicitly commit it.
+
+### What Can Participate
+
+| Source | Format | Examples |
+|--------|--------|---------|
+| Claude Code agent definitions | `agents/*.md` | `ai-engineer.md`, `legal-compliance-checker.md` |
+| Claude Code skill definitions | `skills/*.md` or `skills/<name>/` | `architecture-patterns/`, `jsdoc/` |
+| Your own custom agents | Any `.md` you write | `domain-expert.md`, `contrarian.md` |
+| Your own custom skills | Any `.md` you write | `evaluate-risk.md`, `compress-argument.md` |
+
+### Writing a Custom Agent
+
+Drop a `.md` file into `agents/` (or `~/.claude/agents/` before running `npm run sync`). The file should describe:
+
+- **Role** — what domain or perspective this agent argues from
+- **Beliefs** — what it assumes to be true and will not abandon
+- **Constraints** — how it is forced to argue (e.g. "attack every untested claim")
+- **Emotion bias** — optional tone modifier (skeptical, aggressive, measured)
+
+See `agents/ai-engineer.md` for a concrete example.
+
+### Writing a Custom Skill
+
+Drop a `.md` file into `skills/`. A skill is a constrained task that agents call instead of generating freeform output:
+
+- Describe the skill's purpose, input schema, and output schema
+- Define failure conditions (what the skill must reject)
+- Keep it narrow — one skill, one job
+
+See `skills/architecture-patterns/` for a multi-file example.
 
 ## Implementation Status
 

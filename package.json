@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "run:example": "tsx src/example.ts",
-    "swarm": "tsx src/cli.ts"
+    "swarm": "tsx src/cli.ts",
+    "sync": "bash scripts/sync-claude-library.sh",
+    "sync:from": "bash scripts/sync-claude-library.sh"
   },
   "repository": {
     "type": "git",
